@@ -32,7 +32,7 @@ Work Order App lets teams create, track, and move work orders through a simple s
 | Backend  | ASP.NET Core Web API (.NET 10)              |
 | ORM      | Entity Framework Core                       |
 | Database | SQL Server                                  |
-| Frontend | React + TypeScript (Vite)                   |
+| Frontend | Vue + TypeScript (Vite)                   |
 
 ## 📁 Project Structure
 
