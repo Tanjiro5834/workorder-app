@@ -1,13 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using WorkOrderApi.Data;
 using WorkOrderApi.Dtos;
 using WorkOrderApi.Models;
 using WorkOrderApi.Services;
 
 namespace WorkOrderApi.Controllers;
 
+[Authorize]
 [ApiController]
-[Route("api/work-orders")]
+[Route("api/[controller]")]
 public class WorkOrdersController(IWorkOrderService service) : ControllerBase
 {
     [HttpGet]
@@ -31,7 +32,7 @@ public class WorkOrdersController(IWorkOrderService service) : ControllerBase
     public async Task<ActionResult<WorkOrderDto>> Create(CreateWorkOrderRequest request)
     {
         var dto = await service.CreateAsync(request);
-        if(dto is null) return BadRequest(new { error = "Branch not found"});
+        if (dto is null) return BadRequest(new { error = "Branch not found" });
         return CreatedAtAction(nameof(GetById), new { id = dto.Id }, dto);
     }
 
@@ -49,6 +50,7 @@ public class WorkOrdersController(IWorkOrderService service) : ControllerBase
         await service.UpdateStatusAsync(id, request.Status) ? NoContent() : NotFound();
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult> Delete(int id) =>
         await service.DeleteAsync(id) ? NoContent() : NotFound();
 }

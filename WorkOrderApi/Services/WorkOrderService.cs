@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using WorkOrderApi.Data;
 using WorkOrderApi.Dtos;
@@ -27,7 +26,7 @@ public class WorkOrderService(AppDbContext db) : IWorkOrderService
     private static readonly Expression<Func<WorkOrder, WorkOrderDto>> ToDto = w =>
         new WorkOrderDto(w.Id, w.Title, w.Description, w.Status.ToString(),
             w.Priority.ToString(), w.BranchId, w.Branch.Name, w.CreatedAt);
-    
+
     public async Task<PagedResult<WorkOrderDto>> GetAllAsync(
         WorkOrderStatus? status,
         Priority? priority,
@@ -66,30 +65,30 @@ public class WorkOrderService(AppDbContext db) : IWorkOrderService
         return new PagedResult<WorkOrderDto>(items, total, page, pageSize);
     }
 
-    public Task<WorkOrderDto?> GetByIdAsync(int id) 
+    public Task<WorkOrderDto?> GetByIdAsync(int id)
         => db.WorkOrders.AsNoTracking().Where(w => w.Id == id).Select(ToDto).FirstOrDefaultAsync();
 
     public async Task<WorkOrderDto?> CreateAsync(CreateWorkOrderRequest request)
     {
-        if(!await db.Branches.AnyAsync(b => b.Id == request.BranchId)) return null;
+        if (!await db.Branches.AnyAsync(b => b.Id == request.BranchId)) return null;
 
         var workOrder = new WorkOrder
         {
             Title = request.Title.Trim(),
-            Description = request.Description,
+            Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim(),
             Priority = request.Priority,
             BranchId = request.BranchId
         };
 
         db.WorkOrders.Add(workOrder);
         await db.SaveChangesAsync();
-        return await GetByIdAsync(workOrder.Id ) ?? throw new Exception("Failed to retrieve the created work order.");
+        return await GetByIdAsync(workOrder.Id) ?? throw new Exception("Failed to retrieve the created work order.");
     }
 
     public async Task<bool> UpdateStatusAsync(int id, WorkOrderStatus status)
     {
         var workOrder = await db.WorkOrders.FindAsync(id);
-        if(workOrder is null) return false;
+        if (workOrder is null) return false;
 
         workOrder.Status = status;
         await db.SaveChangesAsync();
@@ -105,9 +104,7 @@ public class WorkOrderService(AppDbContext db) : IWorkOrderService
             return (null, "Branch not found");
 
         workOrder.Title = request.Title.Trim();
-        workOrder.Description = string.IsNullOrWhiteSpace(request.Description)
-            ? null
-            : request.Description.Trim();
+        workOrder.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
         workOrder.Priority = request.Priority;
         workOrder.BranchId = request.BranchId;
 

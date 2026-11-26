@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WorkOrderApi.Models;
+using WorkOrderApp.Data.Configurations;
 
 namespace WorkOrderApi.Data;
 
@@ -8,6 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Branch> Branches => Set<Branch>();
     public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
     public DbSet<IncidentReport> IncidentReports => Set<IncidentReport>();
+    public DbSet<User> Users => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -38,5 +40,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.CreatedAt)
                 .HasConversion(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
         });
+
+        b.ApplyConfiguration(new UserConfiguration());
     }
 }
