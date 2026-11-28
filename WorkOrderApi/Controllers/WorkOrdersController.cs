@@ -8,7 +8,7 @@ namespace WorkOrderApi.Controllers;
 
 [Authorize]
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/work-orders")]
 public class WorkOrdersController(IWorkOrderService service) : ControllerBase
 {
     [HttpGet]
